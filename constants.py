@@ -1,5 +1,5 @@
 """
-constants.py – Hằng số toàn cục của game Othello AI
+constants.py – Định nghĩa các hằng số cứng cho layout, màu sắc, font và bitboard Othello.
 """
 import numpy as np
 

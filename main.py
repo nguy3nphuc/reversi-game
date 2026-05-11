@@ -1,5 +1,5 @@
 """
-main.py – Vòng lặp chính của Othello AI
+main.py – Điều khiển vòng lặp game, menu, tương tác người chơi và AI cho Othello.
 """
 
 import sys
@@ -74,13 +74,13 @@ DIFFICULTIES = [
 # HELPER
 # ==========================================
 def make_window() -> pygame.Surface:
-    """Bật/tắt toàn màn hình và trả về surface hiện tại."""
+    """Chuyển đổi trạng thái toàn màn hình và trả về surface hiện tại của Pygame."""
     pygame.display.toggle_fullscreen()
     return pygame.display.get_surface()
 
 
 def get_anim_type(color: int) -> str:
-    """Trả về kiểu animation lật quân khi màu `color` vừa đi."""
+    """Trả về kiểu animation lật quân phù hợp với màu đi vừa thực hiện."""
     return "w2b" if color == BLACK_DISK else "b2w"
 
 
@@ -88,6 +88,10 @@ def get_anim_type(color: int) -> str:
 # TRANG 1 – MENU CHÍNH
 # ==========================================
 def draw_page_menu(win, mouse_pos, is_click, is_fullscreen):
+    """Vẽ trang menu chính và trả về hành động người chơi chọn.
+
+    Trả về các giá trị: "PLAY", "EXIT", "FULLSCREEN" hoặc None nếu không có thao tác.
+    """
     win.fill((15, 18, 28))
     glow = pygame.Surface((WIDTH, 320), pygame.SRCALPHA)
     glow.fill((30, 40, 70, 120))
@@ -138,6 +142,10 @@ def draw_page_menu(win, mouse_pos, is_click, is_fullscreen):
 # TRANG 3 – CHỌN ĐỘ KHÓ
 # ==========================================
 def draw_page_select(win, mouse_pos, is_click):
+    """Vẽ trang chọn độ khó và trả về chỉ số độ khó được chọn.
+
+    Trả về giá trị số nguyên 0-3 tương ứng mức độ, hoặc "BACK" khi bật quay lại.
+    """
     win.fill((15, 18, 28))
     glow = pygame.Surface((WIDTH, 260), pygame.SRCALPHA)
     glow.fill((30, 40, 70, 110))
@@ -186,6 +194,10 @@ def draw_page_select(win, mouse_pos, is_click):
 # TRANG 2 – CHỌN CHẾ ĐỘ CHƠI
 # ==========================================
 def draw_page_mode(win, mouse_pos, is_click):
+    """Vẽ trang chọn chế độ chơi và trả về hành động tương ứng.
+
+    Có thể trả về "HVH", "HVB", "TRAIN" hoặc "BACK".
+    """
     win.fill((15, 18, 28))
     glow = pygame.Surface((WIDTH, 320), pygame.SRCALPHA)
     glow.fill((30, 40, 70, 120))
@@ -282,6 +294,11 @@ def draw_page_mode(win, mouse_pos, is_click):
 # VÒNG LẶP GAME CHÍNH
 # ==========================================
 def main():
+    """Khởi chạy vòng lặp chính của trò chơi Othello và xử lý toàn bộ trạng thái.
+
+    Hàm main chịu trách nhiệm chuyển giữa các trang menu, xử lý sự kiện chuột,
+    cập nhật trạng thái AI/Người chơi và điều khiển animation.
+    """
     global WIN
     clock = pygame.time.Clock()
 

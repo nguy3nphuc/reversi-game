@@ -1,19 +1,29 @@
+"""
+engine.py – Lớp xử lý trạng thái và luật đi của Othello bằng bitboard.
+"""
 import numpy as np
 from constants import BLACK_DISK, WHITE_DISK
 
 
 class Engine:
+    """Lớp Engine quản lý bàn cờ, nước đi hợp lệ và thao tác lật quân."""
+
     def __init__(self):
         self.white = 0
         self.black = 0
         self.__setup_board()
 
     def __setup_board(self):
-        """Setup the game"""
+        """Khởi tạo trạng thái ban đầu của bàn cờ Othello.
+
+        Thiết lập hai quân trắng và hai quân đen ở vị trí giữa bàn theo luật
+        chuẩn của Othello.
+        """
         self.white = (1 << 27) | (1 << 36)
         self.black = (1 << 28) | (1 << 35)
 
     def get_board(self):
+        """Chuyển trạng thái bitboard thành ma trận 8x8 tiện lợi cho hiển thị."""
         board = np.zeros((8, 8), dtype=int)
         for r in range(8):
             for c in range(8):
@@ -26,6 +36,10 @@ class Engine:
         return board
 
     def get_disk(self, row, col):
+        """Lấy giá trị quân cờ tại ô (row, col).
+
+        Trả về WHITE_DISK, BLACK_DISK hoặc None nếu ô rỗng.
+        """
         indx = row * 8 + col
         if (self.white >> indx) & 1:
             return WHITE_DISK
@@ -36,39 +50,53 @@ class Engine:
 
     @staticmethod
     def shift_left(x):
+        """Dịch bitboard sang trái một ô, tránh tràn biên cột A."""
         return (x >> 1) & 0x7F7F7F7F7F7F7F7F
 
     @staticmethod
     def shift_right(x):
+        """Dịch bitboard sang phải một ô, tránh tràn biên cột H."""
         return (x << 1) & 0xFEFEFEFEFEFEFEFE
 
     @staticmethod
     def shift_up(x):
+        """Dịch bitboard lên trên một hàng."""
         return x >> 8
 
     @staticmethod
     def shift_down(x):
+        """Dịch bitboard xuống một hàng."""
         return (x << 8) & 0xFFFFFFFFFFFFFFFF
 
     @staticmethod
     def shift_ul(x):
+        """Dịch bitboard chéo trên-trái, tránh tràn cột A."""
         return (x >> 9) & 0x7F7F7F7F7F7F7F7F
 
     @staticmethod
     def shift_ur(x):
+        """Dịch bitboard chéo trên-phải, tránh tràn cột H."""
         return (x >> 7) & 0xFEFEFEFEFEFEFEFE
 
     @staticmethod
     def shift_dl(x):
+        """Dịch bitboard chéo dưới-trái, tránh tràn cột A."""
         return (x << 7) & 0x7F7F7F7F7F7F7F7F
 
     @staticmethod
     def shift_dr(x):
+        """Dịch bitboard chéo dưới-phải, tránh tràn cột H."""
         return (x << 9) & 0xFEFEFEFEFEFEFEFE
 
     def _get_flips_in_direction(
         self, move, color, shift_func, white_bits=None, black_bits=None
     ):
+        """Tính các quân cần lật theo một hướng xác định.
+
+        move: bitboard của nước đi hiện tại.
+        color: màu quân hiện tại (WHITE_DISK hoặc BLACK_DISK).
+        shift_func: hàm dịch bit theo hướng muốn kiểm tra.
+        """
         flips = 0
 
         ally, opponent = (
@@ -88,6 +116,10 @@ class Engine:
             return 0
 
     def get_valid_moves(self, color, white_bits=None, black_bits=None):
+        """Tính tất cả nước đi hợp lệ cho một màu cờ trong trạng thái hiện tại.
+
+        Trả về bitboard chứa các vị trí nước đi hợp lệ.
+        """
         DIRECTIONS = (
             self.shift_up,
             self.shift_down,
@@ -128,6 +160,10 @@ class Engine:
         return valid_moves
 
     def get_flips(self, move, color, white_bits=None, black_bits=None):
+        """Tính bitboard các quân đối phương bị lật khi đi `move`.
+
+        Tổng hợp kết quả từ tất cả hướng có thể.
+        """
         DIRECTIONS = (
             self.shift_up,
             self.shift_down,
@@ -146,6 +182,10 @@ class Engine:
         return flips
 
     def make_move(self, move, color):
+        """Thực hiện nước đi `move` và cập nhật trạng thái bitboard.
+
+        Trả về True nếu nước đi hợp lệ và đã được áp dụng, False nếu không hợp lệ.
+        """
         if move & (self.white | self.black):
             return False
         flips = self.get_flips(move, color)

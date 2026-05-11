@@ -1,5 +1,5 @@
 """
-ui.py – Asset loading và các hàm vẽ cho Othello AI
+ui.py – Tải tài nguyên đồ họa và vẽ giao diện Othello bằng Pygame.
 """
 from __future__ import annotations
 from dataclasses import dataclass
@@ -40,6 +40,7 @@ font_btn    = pygame.font.Font(FONT_REG,  28)
 # ── Assets ────────────────────────────────────────────────────────────────────
 @dataclass(frozen=True)
 class _Assets:
+    """Đóng gói các surface đồ họa cần thiết cho bàn cờ và animation."""
     board:       pygame.Surface
     w2b_frames:  tuple
     b2w_frames:  tuple

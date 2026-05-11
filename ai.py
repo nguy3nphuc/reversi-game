@@ -1,3 +1,6 @@
+"""
+ai.py – Thuật toán AI cho Othello/Reversi, bao gồm đánh giá nước đi và minimax alpha-beta.
+"""
 import numpy as np
 from constants import (
     EVALUATION_MATRIX,
@@ -32,6 +35,11 @@ tt_cache = {}
 
 
 def boltzmann_select(move_scores, temperature):
+    """Chọn nước đi từ danh sách theo phân phối Boltzmann.
+
+    move_scores: danh sách (move, score).
+    temperature: tham số điều khiển độ ngẫu nhiên.
+    """
     moves, scores = zip(*move_scores)
     scores = np.array(scores, dtype=float)
     scores -= scores.max()
@@ -42,6 +50,10 @@ def boltzmann_select(move_scores, temperature):
 
 
 def get_ordered_moves(valid_moves, color, white_bits, black_bits):
+    """Sắp xếp nước đi hợp lệ theo độ ưu tiên để tăng tốc cắt alpha-beta.
+
+    Thứ tự ưu tiên: góc và ô an toàn, rồi ô bình thường, sau cùng ô nguy hiểm.
+    """
     ordered_moves = []
     my_bits = white_bits if color == WHITE_DISK else black_bits
 
@@ -109,6 +121,10 @@ def get_ordered_moves(valid_moves, color, white_bits, black_bits):
 
 
 def evaluate(engine, white_bits, black_bits, color, level):
+    """Đánh giá điểm thế cờ cho màu `color` theo mức AI `level`.
+
+    Trả về một số thực càng lớn càng có lợi cho màu đang xét.
+    """
     occupied = white_bits | black_bits
     total_disks = occupied.bit_count()
     empty_count = 64 - total_disks
@@ -236,6 +252,11 @@ def evaluate(engine, white_bits, black_bits, color, level):
 def minimax(
     engine, white_bits, black_bits, alpha, beta, is_maximizing, color, depth, level
 ):
+    """Áp dụng minimax alpha-beta để tính điểm tốt nhất cho trạng thái hiện tại.
+
+    depth: độ sâu tìm kiếm còn lại.
+    level: mức độ AI để điều chỉnh trọng số đánh giá.
+    """
     # Save the original alpha, beta
     original_alpha = alpha
     original_beta = beta
@@ -390,6 +411,10 @@ def minimax(
 
 
 def find_best_move_minimax(engine, white_bits, black_bits, color, level):
+    """Tìm nước đi tốt nhất cho AI bằng minimax alpha-beta và đánh giá heuristics.
+
+    Trả về nước đi dưới dạng bitboard, hoặc None nếu không có nước đi hợp lệ.
+    """
     global tt_cache
     tt_cache.clear()
 
